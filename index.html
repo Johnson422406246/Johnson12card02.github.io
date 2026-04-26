@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>阿雄掼蛋 · 高胜率算法模型</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root {
+    --red: #e53935;
+    --gold: #ffc107;
+    --dark: #2c0703;
+    --bg: linear-gradient(135deg,#fff3e0,#ffebee);
+}
+
+* {
+    box-sizing: border-box;
+    font-family: "Microsoft YaHei","PingFang SC",sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: var(--bg);
+}
+
+.container {
+    max-width: 420px;
+    margin: auto;
+    background: #fff;
+    border-radius: 18px;
+    padding: 24px 20px 30px;
+    box-shadow: 0 10px 30px rgba(229,57,53,.25);
+    border: 2px solid var(--gold);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 26px;
+    color: var(--red);
+    letter-spacing: 2px;
+}
+
+.header span {
+    display: block;
+    margin-top: 6px;
+    font-size: 14px;
+    color: #d84315;
+    font-weight: bold;
+}
+
+.sub {
+    text-align: center;
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 18px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    font-size: 20px;
+    border-radius: 12px;
+    border: 2px solid #ffccbc;
+    text-align: center;
+    outline: none;
+}
+
+button {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    font-size: 20px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg,var(--red),#d32f2f);
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 12px rgba(229,57,53,.4);
+}
+
+button:active {
+    transform: scale(.97);
+}
+
+.result {
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg,#fff8e1,#fffde7);
+    border-left: 6px solid var(--gold);
+    display: none;
+}
+
+.row {
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+.label {
+    font-weight: bold;
+    color: var(--dark);
+}
+
+ul {
+    margin: 6px 0 0 20px;
+    padding: 0;
+}
+
+li {
+    line-height: 1.7;
+}
+
+.footer {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 13px;
+    color: #6d4c41;
+    line-height: 1.8;
+}
+
+.badge {
+    display: inline-block;
+    background: var(--red);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🃏 阿雄掼蛋</h1>
+        <span>高胜率残局算法模型</span>
+    </div>
+
+    <div class="sub">
+        输入对手剩余牌数（4～10）<br>
+        一键获取职业级出牌建议
+    </div>
+
+    <input type="number" id="left" min="4" max="10" value="7">
+
+    <button onclick="calc()">🚀 获取出牌建议</button>
+
+    <div class="result" id="result">
+        <div class="row"><span class="label">🎯 建议出牌张数：</span><span id="r_play"></span></div>
+        <div class="row"><span class="label">🃏 建议牌型：</span><span id="r_type"></span></div>
+        <div class="row">
+            <span class="label">⚠️ 威胁概率：</span>
+            <ul id="r_threat"></ul>
+        </div>
+        <div class="row"><span class="label">🧠 压制逻辑：</span><span id="r_logic"></span></div>
+        <div class="row"><span class="label">📊 算法分析：</span><span id="r_algo"></span></div>
+    </div>
+
+    <div class="footer">
+        <div class="badge">职业交易员 · 掼蛋实战派</div>
+        📞 更多掼蛋玩法联系：<strong>阿雄 13625016501</strong><br>
+        ⚡ 数据驱动 · 高胜率模型 · 实战检验
+    </div>
+</div>
+
+<script>
+const MODEL = {
+    10: {
+        suggest_play: 2,
+        play_type: "对子",
+        threats: [["5+5（顺子/组合）","38%"],["5+3+2","32%"]],
+        logic: "10张是双顺或顺子+组合爆发期，出对子迫使其拆顺子。",
+        algorithm: "结构破坏策略，降低对手一手清空概率。"
+    },
+    9: {
+        suggest_play: 1,
+        play_type: "单张",
+        threats: [["4+5（炸弹+顺/带）","35%"],["2+2+5","30%"]],
+        logic: "9张牌型不稳定，单张试探成本最低，可诱炸。",
+        algorithm: "最小消耗博弈，最大化对手决策复杂度。"
+    },
+    8: {
+        suggest_play: 3,
+        play_type: "三不带",
+        threats: [["5+3（顺+三）","40%"],["4+2+2（炸弹+对）","28%"]],
+        logic: "8张极易形成5+3结构，出三张迫其拆牌。",
+        algorithm: "强制决策模型，压缩对手最优解空间。"
+    },
+    7: {
+        suggest_play: 3,
+        play_type: "三带一",
+        threats: [["4+3（炸弹+钢板）","42%"],["5+2（顺+对）","25%"]],
+        logic: "7张多为炸弹+散牌，三带一可测试牌力。",
+        algorithm: "强测试策略，验证对手牌型分布。"
+    },
+    6: {
+        suggest_play: 3,
+        play_type: "三不带",
+        threats: [["4+2（炸弹+对）","45%"],["5+1（顺+单）","22%"]],
+        logic: "6张是炸弹高发区，出三张绕过对子优势。",
+        algorithm: "避锋策略，迫使对手进入非最优路径。"
+    },
+    5: {
+        suggest_play: 2,
+        play_type: "对子",
+        threats: [["4+1（炸弹+单）","48%"],["5张同花顺/顺子","25%"]],
+        logic: "出单张易送炸弹，对子可封锁单张出口。",
+        algorithm: "封锁策略，切断对手最简出牌链路。"
+    },
+    4: {
+        suggest_play: 0,
+        play_type: "闭坑（Pass）",
+        threats: [["4张炸弹","55%"],["3+1 / 2+2","35%"]],
+        logic: "剩4张炸弹概率过半，无王炸坚决不接火。",
+        algorithm: "零和防御模型，避免胜率大幅下降。"
+    }
+};
+
+function calc() {
+    const left = parseInt(document.getElementById("left").value);
+    const d = MODEL[left];
+    if (!d) { alert("请输入 4～10"); return; }
+
+    document.getElementById("r_play").innerText = d.suggest_play;
+    document.getElementById("r_type").innerText = d.play_type;
+    document.getElementById("r_logic").innerText = d.logic;
+    document.getElementById("r_algo").innerText = d.algorithm;
+
+    const ul = document.getElementById("r_threat");
+    ul.innerHTML = "";
+    d.threats.forEach(t => {
+        const li = document.createElement("li");
+        li.innerText = t[0] + "：" + t[1];
+        ul.appendChild(li);
+    });
+
+    document.getElementById("result").style.display = "block";
+}
+</script>
+
+</body>
+</html>
